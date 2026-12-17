@@ -59,7 +59,7 @@ class CapabilityToken:
                 signature=str(data["signature"]),
             )
         except (KeyError, TypeError, ValueError) as exc:
-            raise TokenError(f"malformed token payload: {exc}") from exp
+            raise TokenError(f"malformed token payload: {exc}") from exc
 
 
 def _canonical_payload(
