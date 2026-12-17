@@ -1,24 +1,42 @@
 name: Security baseline
+
 on:
   push:
     branches: [main, master]
   pull_request:
+
 permissions:
   contents: read
+
 concurrency:
-  group: baseline-${{ github.ref }}
+  group: baseline-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           persist-credentials: false
-      - name: Required security files exist
+
+      - name: Required security & governance files exist
         run: |
+          set -euo pipefail
           test -f README.md
           test -f LICENSE
           test -f SECURITY.md
-          echo "security baseline ok"
+          test -f GOVERNANCE.md || test -f CODE_OF_CONDUCT.md
+          echo "Blacksteel security baseline: required files present"
+
+      # Future gates (activated when application code lands)
+      # - ruff --no-fix
+      # - mypy --strict
+      # - pytest -n auto --cov-fail-under=90
+      # - gitleaks
+      # - bandit -lll
+      # - pip-audit --strict
+      # - trivy HIGH/CRITICAL
+      # - cosign keyless + SBOM (CycloneDX)
