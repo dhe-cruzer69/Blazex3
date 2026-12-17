@@ -14,8 +14,9 @@ import hmac
 import json
 import secrets
 import time
-from dataclasses import dataclass, field
-from typing import Any, FrozenSet, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
 
 
 class TokenError(Exception):
@@ -27,8 +28,8 @@ class CapabilityToken:
     """Immutable capability token."""
 
     subject: str
-    scopes: FrozenSet[str]
-    data_classes: FrozenSet[str]
+    scopes: frozenset[str]
+    data_classes: frozenset[str]
     issued_at: int
     expires_at: int
     nonce: str
@@ -58,13 +59,13 @@ class CapabilityToken:
                 signature=str(data["signature"]),
             )
         except (KeyError, TypeError, ValueError) as exc:
-            raise TokenError(f"malformed token payload: {exc}") from exc
+            raise TokenError(f"malformed token payload: {exc}") from exp
 
 
 def _canonical_payload(
     subject: str,
-    scopes: FrozenSet[str],
-    data_classes: FrozenSet[str],
+    scopes: frozenset[str],
+    data_classes: frozenset[str],
     issued_at: int,
     expires_at: int,
     nonce: str,
@@ -100,8 +101,8 @@ class TokenIssuer:
     def issue(
         self,
         subject: str,
-        scopes: set[str] | FrozenSet[str],
-        data_classes: set[str] | FrozenSet[str] | None = None,
+        scopes: set[str] | frozenset[str],
+        data_classes: set[str] | frozenset[str] | None = None,
         *,
         ttl_seconds: int | None = None,
     ) -> CapabilityToken:
@@ -147,8 +148,8 @@ class TokenVerifier:
         self,
         token: CapabilityToken | Mapping[str, Any],
         *,
-        required_scopes: set[str] | FrozenSet[str] | None = None,
-        required_data_classes: set[str] | FrozenSet[str] | None = None,
+        required_scopes: set[str] | frozenset[str] | None = None,
+        required_data_classes: set[str] | frozenset[str] | None = None,
         now: int | None = None,
     ) -> CapabilityToken:
         if not isinstance(token, CapabilityToken):
