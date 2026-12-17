@@ -7,7 +7,6 @@ empty subject, short key, etc. must all fail closed.
 from __future__ import annotations
 
 import secrets
-import time
 
 import pytest
 
